@@ -1,17 +1,12 @@
 import { reactive, watch } from 'vue'
-import { formatGroups, parseGroups } from '../utils/dates'
+import { formatGroups, parseGroups } from '../utils/dates.ts'
 import type { DateFormat, DateGroup } from '../utils/dates'
-import { categories } from '../types'
 import type { Category, PlannerData } from '../types'
 
 type Draft = { text: string; format: DateFormat; dirty: boolean; conflict: boolean; error: string | null }
 
-export function useDateDrafts(props: Pick<PlannerData, 'groups' | 'format'>, save: (id: Category, groups: DateGroup[]) => void) {
-  const drafts = reactive<Record<Category, Draft>>({
-    company: { text: '', format: props.format, dirty: false, conflict: false, error: null },
-    public: { text: '', format: props.format, dirty: false, conflict: false, error: null },
-    leave: { text: '', format: props.format, dirty: false, conflict: false, error: null },
-  })
+export function useDateDrafts(props: Pick<PlannerData, 'categories' | 'groups' | 'format'>, save: (id: Category, groups: DateGroup[]) => void) {
+  const drafts = reactive<Record<Category, Draft>>({})
 
   function refreshDraft(id: Category) {
     const draft = drafts[id]
@@ -22,14 +17,19 @@ export function useDateDrafts(props: Pick<PlannerData, 'groups' | 'format'>, sav
     draft.error = null
   }
 
-  for (const { id } of categories) {
-    watch(() => props.groups[id], () => {
-      if (drafts[id].dirty) drafts[id].conflict = true
-      else refreshDraft(id)
-    }, { immediate: true, flush: 'sync' })
-  }
+  watch(() => props.categories.map(({ id }) => [id, props.groups[id]] as const), (current, previous) => {
+    for (const [id, groups] of current) {
+      if (!drafts[id]) drafts[id] = { text: '', format: props.format, dirty: false, conflict: false, error: null }
+      const oldGroups = previous?.find(([oldId]) => oldId === id)?.[1]
+      if (oldGroups !== groups) {
+        if (drafts[id].dirty) drafts[id].conflict = true
+        else refreshDraft(id)
+      }
+    }
+    for (const id of Object.keys(drafts)) if (!current.some(([currentId]) => currentId === id)) delete drafts[id]
+  }, { immediate: true, flush: 'sync' })
   watch(() => props.format, () => {
-    for (const { id } of categories) if (!drafts[id].dirty) refreshDraft(id)
+    for (const { id } of props.categories) if (!drafts[id].dirty) refreshDraft(id)
   }, { flush: 'sync' })
 
   function draftChanged(id: Category, event: Event) {

@@ -142,13 +142,19 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
   max-width: 1600px;
   margin: auto;
   display: grid;
-  grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(270px, 370px) minmax(0, 1fr);
   gap: clamp(1rem, 2.5vw, 2.5rem);
   padding: clamp(1rem, 3vw, 2.5rem);
 }
 
 .sidebar {
   min-width: 0;
+  min-height: 100%;
+  height: 0;
+  overflow-y: auto;
+  padding-right: .75rem;
+  padding-left: .75rem;
+  scrollbar-gutter: stable;
 }
 
 .intro {
@@ -199,6 +205,93 @@ select, textarea {
   margin-top: 1.2rem;
 }
 
+.tag-add {
+  margin-top: 1rem;
+}
+
+.tag-add label {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.tag-form-row, .tag-actions {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.tag-form-row input {
+  width: 100%;
+  min-width: 0;
+  padding: .5rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.tag-form-row button[type="submit"], .tag-confirm button:not(.text-button) {
+  padding: .5rem .7rem;
+  background: var(--ink);
+  color: var(--page);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.tag-actions {
+  margin: .4rem 0;
+}
+
+.tag-confirm {
+  position: fixed;
+  inset: 0;
+  width: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  box-shadow: 0 1rem 2rem var(--shadow);
+}
+
+.tag-confirm::backdrop {
+  background: #0009;
+}
+
+.tag-confirm h2 {
+  margin: 0 0 .75rem;
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+
+.tag-confirm p {
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.tag-confirm .tag-actions {
+  justify-content: flex-end;
+  margin: 1.25rem 0 0;
+}
+
+.tag-confirm button:not(.text-button) {
+  background: #b62b20;
+  color: #fff;
+}
+
+.tag-confirm button:not(.text-button):hover {
+  background: #8f2118;
+}
+
+.tag-confirm .text-button {
+  padding: .5rem .7rem;
+}
+
 .font-tone-control {
   display: flex;
   align-items: center;
@@ -230,12 +323,41 @@ select, textarea {
   margin-bottom: .4rem;
 }
 
-.category-heading label {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
+.category-name {
+  flex: 1;
+  min-width: 0;
+  padding: .2rem .25rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
   font-size: .79rem;
   font-weight: 800;
+  text-overflow: ellipsis;
+}
+
+.category-name:hover, .category-name:focus {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.tag-delete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  background: #b62b20;
+}
+
+.tag-delete::before {
+  content: "";
+  width: .8rem;
+  height: 2px;
+  background: white;
+}
+
+.tag-delete:hover {
+  background: #8f2118;
 }
 
 .color-dot, .legend i {
@@ -247,7 +369,13 @@ select, textarea {
   border: 1px solid #0b192c66;
 }
 
+.color-picker {
+  display: flex;
+  flex: none;
+}
+
 input[type="color"] {
+  display: block;
   width: 1.65rem;
   height: 1.65rem;
   padding: 0;
@@ -450,7 +578,7 @@ h2 {
 
 .week {
   position: relative;
-  grid-template-rows: 2.4rem repeat(3, 1.5rem) .35rem;
+  grid-template-rows: 2.4rem repeat(var(--category-count), 1.5rem) .35rem;
   border-bottom: 1px solid var(--line);
   background: repeating-linear-gradient(to right, transparent 0, transparent calc(100% / 7 - 1px), var(--line) calc(100% / 7 - 1px), var(--line) calc(100% / 7));
 }
@@ -467,6 +595,7 @@ h2 {
   justify-content: start;
   padding: .45rem;
   text-align: left;
+  background-image: var(--day-background, none);
 }
 
 .day span {
@@ -479,12 +608,18 @@ h2 {
   border-radius: 50%;
 }
 
+.day.marked span {
+  color: var(--ink);
+  background: var(--surface);
+}
+
 .day:hover {
-  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  background-color: color-mix(in srgb, var(--blue) 12%, transparent);
+  box-shadow: inset 0 0 0 2px var(--blue);
 }
 
 .day.selected {
-  background: color-mix(in srgb, var(--orange) 25%, transparent);
+  background-color: color-mix(in srgb, var(--orange) 25%, transparent);
   box-shadow: inset 0 0 0 2px var(--orange);
 }
 
@@ -561,6 +696,8 @@ h2 {
   z-index: 20;
   width: 252px;
   max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   padding: .4rem;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -594,6 +731,12 @@ h2 {
   .layout {
     grid-template-columns: 1fr;
   }
+  .sidebar {
+    height: auto;
+    min-height: 0;
+    overflow-y: visible;
+    padding-right: 0;
+  }
   .intro {
     margin-bottom: .2rem;
   }
@@ -613,7 +756,7 @@ h2 {
     margin-top: 1rem;
   }
   .week {
-    grid-template-rows: 2rem repeat(3, 1.4rem) .25rem;
+    grid-template-rows: 2rem repeat(var(--category-count), 1.4rem) .25rem;
   }
   .day {
     padding: .25rem;

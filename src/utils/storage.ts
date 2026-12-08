@@ -1,5 +1,5 @@
-import { isDateKey, mergeGroups } from './dates'
-import { formats } from '../types'
+import { isDateKey, mergeGroups } from './dates.ts'
+import { defaultCategories, formats } from '../types.ts'
 import type { PlannerData } from '../types'
 
 export const storageKey = 'leave-planner-v1'
@@ -11,17 +11,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function readPlannerData(value: unknown): PlannerData | null {
   if (!isRecord(value) || !isRecord(value.groups) || !isRecord(value.colors) || !formats.includes(value.format as PlannerData['format']) || (value.theme !== 'light' && value.theme !== 'dark')) return null
   if (value.fontTones !== undefined && !isRecord(value.fontTones)) return null
-  const result: PlannerData = { groups: { company: [], public: [], leave: [] }, colors: { company: '', public: '', leave: '' }, fontTones: { company: 'auto', public: 'auto', leave: 'auto' }, format: value.format as PlannerData['format'], theme: value.theme }
-  for (const id of ['company', 'public', 'leave'] as const) {
+  const definitions = value.categories === undefined ? defaultCategories : value.categories
+  if (!Array.isArray(definitions)) return null
+  const result: PlannerData = { categories: [], groups: {}, colors: {}, fontTones: {}, format: value.format as PlannerData['format'], theme: value.theme }
+  const ids = new Set<string>()
+  for (const definition of definitions) {
+    if (!isRecord(definition) || typeof definition.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(definition.id) || Object.prototype.hasOwnProperty.call(Object.prototype, definition.id) || definition.id === 'prototype' || ids.has(definition.id) || typeof definition.label !== 'string' || !definition.label.trim() || definition.label.length > 60) return null
+    const id = definition.id
+    ids.add(id)
+    result.categories.push({ id, label: definition.label })
     const entries = value.groups[id]
     const color = value.colors[id]
     if (!Array.isArray(entries) || typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) return null
+    result.groups[id] = []
     for (const entry of entries) {
       if (!isRecord(entry) || !isDateKey(entry.start) || !isDateKey(entry.end) || entry.start > entry.end) return null
       result.groups[id].push({ start: entry.start, end: entry.end })
     }
     result.groups[id] = mergeGroups(result.groups[id])
     result.colors[id] = color
+    result.fontTones[id] = 'auto'
     if (isRecord(value.fontTones)) {
       const tone = value.fontTones[id]
       if (tone !== 'auto' && tone !== 'dark' && tone !== 'light') return null

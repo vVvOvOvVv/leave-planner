@@ -1,5 +1,15 @@
 import type { FontTone } from '../types'
 
+export function categoryBackground(colors: string[]): string | undefined {
+  if (!colors.length) return undefined
+  const stops = colors.map((color, index) => {
+    const start = index * 100 / colors.length
+    const end = (index + 1) * 100 / colors.length
+    return `color-mix(in srgb, ${color} 60%, var(--surface)) ${start}% ${end}%`
+  })
+  return `linear-gradient(135deg, ${stops.join(', ')})`
+}
+
 export function contrastTextColor(hex: string, tone: FontTone = 'auto'): '#000000' | '#ffffff' {
   if (tone === 'dark') return '#000000'
   if (tone === 'light') return '#ffffff'

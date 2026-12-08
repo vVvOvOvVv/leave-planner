@@ -1,8 +1,8 @@
 import { reactive, ref, watch } from 'vue'
-import { mergeGroups } from '../utils/dates'
+import { mergeGroups } from '../utils/dates.ts'
 import type { DateGroup } from '../utils/dates'
-import { readPlannerData, storageKey } from '../utils/storage'
-import { categories } from '../types'
+import { readPlannerData, storageKey } from '../utils/storage.ts'
+import { defaultCategories } from '../types.ts'
 import type { Category, PlannerData, Theme } from '../types'
 
 export function usePlanner() {
@@ -30,8 +30,9 @@ export function usePlanner() {
   }
 
   const saved = loadData()
+  const categories = reactive<PlannerData['categories']>(saved?.categories ?? defaultCategories.map(({ id, label }) => ({ id, label })))
   const groups = reactive<PlannerData['groups']>(saved?.groups ?? { company: [], public: [], leave: [] })
-  const colors = reactive<PlannerData['colors']>(saved?.colors ?? { company: categories[0]!.color, public: categories[1]!.color, leave: categories[2]!.color })
+  const colors = reactive<PlannerData['colors']>(saved?.colors ?? Object.fromEntries(defaultCategories.map(({ id, color }) => [id, color])))
   const fontTones = reactive<PlannerData['fontTones']>(saved?.fontTones ?? { company: 'auto', public: 'auto', leave: 'auto' })
   const format = ref<PlannerData['format']>(saved?.format ?? 'DD/MM/YYYY')
   const theme = ref<Theme>(saved?.theme ?? 'light')
@@ -39,7 +40,7 @@ export function usePlanner() {
   function persist() {
     if (storageBlocked) return
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ groups, colors, fontTones, format: format.value, theme: theme.value }))
+      localStorage.setItem(storageKey, JSON.stringify({ categories, groups, colors, fontTones, format: format.value, theme: theme.value }))
       storageError.value = ''
     } catch {
       storageError.value = 'Unable to save in this browser. Your changes may be lost when you leave this page.'
@@ -58,7 +59,31 @@ export function usePlanner() {
     replaceGroups(id, groups[id].filter(item => item.start !== group.start || item.end !== group.end))
   }
 
-  watch([groups, colors, fontTones, format, theme], persist, { deep: true, flush: 'sync' })
+  function addCategory(label: string) {
+    let id = `tag-${Date.now()}`
+    let suffix = 1
+    while (categories.some(category => category.id === id)) id = `tag-${Date.now()}-${suffix++}`
+    groups[id] = []
+    colors[id] = '#397fc1'
+    fontTones[id] = 'auto'
+    categories.push({ id, label })
+  }
+
+  function renameCategory(id: Category, label: string) {
+    const category = categories.find(item => item.id === id)
+    if (category) category.label = label
+  }
+
+  function removeCategory(id: Category) {
+    const index = categories.findIndex(category => category.id === id)
+    if (index < 0) return
+    categories.splice(index, 1)
+    delete groups[id]
+    delete colors[id]
+    delete fontTones[id]
+  }
+
+  watch([categories, groups, colors, fontTones, format, theme], persist, { deep: true, flush: 'sync' })
   watch(theme, value => { document.documentElement.dataset.theme = value }, { immediate: true })
-  return { groups, colors, fontTones, format, theme, storageError, replaceGroups, applyGroups, removeGroup }
+  return { categories, groups, colors, fontTones, format, theme, storageError, replaceGroups, applyGroups, removeGroup, addCategory, renameCategory, removeCategory }
 }

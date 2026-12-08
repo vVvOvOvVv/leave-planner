@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
-import type { Category } from '../../types'
-import { categories } from '../../types'
+import type { Category, CategoryDefinition } from '../../types'
 
 defineProps<{
   position: { x: number; y: number }
   selectedCount: number
+  categories: CategoryDefinition[]
   colors: Record<Category, string>
 }>()
 
@@ -32,7 +32,7 @@ onMounted(() => menuElement.value?.querySelector<HTMLButtonElement>('button[role
   <div
     ref="menu"
     class="context-menu"
-    :style="{ left: `${position.x}px`, top: `${position.y}px` }"
+    :style="{ left: `${position.x}px`, top: `${position.y}px`, maxHeight: `calc(100vh - ${position.y + 8}px)` }"
     role="menu"
     aria-label="Mark selected dates"
     @click.stop
@@ -40,6 +40,7 @@ onMounted(() => menuElement.value?.querySelector<HTMLButtonElement>('button[role
     @keydown="navigateMenu"
   >
     <p>MARK {{ selectedCount }} {{ selectedCount === 1 ? 'DATE' : 'DATES' }} SELECTED</p>
+    <p v-if="!categories.length">Add a tag in the sidebar first.</p>
     <button v-for="category in categories" :key="category.id" type="button" role="menuitem" @click="emit('apply', category.id)">
       <span class="color-dot" :style="{ backgroundColor: colors[category.id] }"></span>{{ category.label }}
     </button>
