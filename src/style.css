@@ -325,6 +325,42 @@ h2 {
   font-size: clamp(2rem, 4vw, 3.4rem);
 }
 
+.calendar-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1em;
+}
+
+.calendar-title select,
+.calendar-title input {
+  width: auto;
+  min-width: 0;
+  height: 1.4em;
+  padding: 0 .2em;
+  color: inherit;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font: inherit;
+  line-height: inherit;
+}
+
+.calendar-title input {
+  width: 4.2em;
+}
+
+.calendar-title option {
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 1rem;
+}
+
+.calendar-title select:hover,
+.calendar-title input:hover {
+  border-color: var(--orange);
+}
+
 .navigation {
   display: flex;
   align-items: center;

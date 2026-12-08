@@ -16,14 +16,13 @@ const today = new Date()
 const todayKey = dateKey(today.getFullYear(), today.getMonth() + 1, today.getDate())
 const year = ref(today.getFullYear())
 const month = ref(today.getMonth() + 1)
+const yearError = ref('')
+const monthNames = Array.from({ length: 12 }, (_, index) =>
+  new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, index, 1))),
+)
 const { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag, openMenu, openMenuButton, applyCategory, clickDate, clearSelection, navigateMenu } = useCalendarSelection((id, groups) => emit('apply', id, groups))
 
 const weeks = computed(() => monthWeeks(year.value, month.value))
-const monthTitle = computed(() => {
-  const date = new Date(0)
-  date.setUTCFullYear(year.value, month.value - 1, 1)
-  return new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
-})
 const selectionText = computed(() => `${selected.value.size} ${selected.value.size === 1 ? 'date' : 'dates'} selected`)
 
 function moveMonth(delta: number) {
@@ -31,7 +30,21 @@ function moveMonth(delta: number) {
   if (index < 0 || index >= 9999 * 12) return
   year.value = Math.floor(index / 12) + 1
   month.value = index % 12 + 1
+  yearError.value = ''
   menu.value = null
+}
+
+function setYear(event: Event) {
+  const input = event.target as HTMLInputElement
+  const nextYear = input.valueAsNumber
+  if (Number.isInteger(nextYear) && nextYear >= 1 && nextYear <= 9999) {
+    year.value = nextYear
+    yearError.value = ''
+    menu.value = null
+  } else {
+    input.value = String(year.value)
+    yearError.value = 'Enter a year from 1 to 9999.'
+  }
 }
 
 function removeGroup(id: Category, group: DateGroup) {
@@ -56,11 +69,19 @@ function weekSegments(week: (string | null)[], id: Category) {
 <template>
   <section class="calendar-area" aria-label="Leave calendar" @click="menu = null">
     <div class="calendar-heading">
-      <div><h2>{{ monthTitle }}</h2></div>
+      <div>
+        <h2 class="calendar-title">
+          <select v-model.number="month" aria-label="Choose month" @change="menu = null; yearError = ''">
+            <option v-for="(name, index) in monthNames" :key="name" :value="index + 1">{{ name }}</option>
+          </select>
+          <input :value="year" type="number" min="1" max="9999" step="1" aria-label="Choose year" :aria-describedby="yearError ? 'year-error' : undefined" @change="setYear">
+        </h2>
+        <p v-if="yearError" id="year-error" class="field-error" role="alert">{{ yearError }}</p>
+      </div>
       <div class="navigation" aria-label="Calendar navigation">
         <button type="button" aria-label="Previous year" :disabled="year === 1" @click="moveMonth(-12)">«</button>
         <button type="button" aria-label="Previous month" :disabled="year === 1 && month === 1" @click="moveMonth(-1)">‹</button>
-        <button type="button" class="today-button" @click="year = today.getFullYear(); month = today.getMonth() + 1">Today</button>
+        <button type="button" class="today-button" @click="year = today.getFullYear(); month = today.getMonth() + 1; yearError = ''">Today</button>
         <button type="button" aria-label="Next month" :disabled="year === 9999 && month === 12" @click="moveMonth(1)">›</button>
         <button type="button" aria-label="Next year" :disabled="year === 9999" @click="moveMonth(12)">»</button>
       </div>

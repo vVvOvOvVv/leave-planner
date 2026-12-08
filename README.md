@@ -13,6 +13,7 @@ Run `npm test` for date and color tests (Node.js 22.6 or newer), and `npm run bu
 
 ## Using the planner
 
+- Select the month or enter a year in the calendar heading to jump directly to it, or use the navigation buttons. Years 1 through 9999 are supported.
 - Click a day to select it; click a selected day again to unselect it. Ctrl-click (Cmd-click on macOS) adds or removes individual days, Shift-click selects a range, and dragging selects the inclusive range.
 - Right-click a selected date to mark the current selection. Right-clicking an unselected date selects only that date first. Alternatively, use **Mark selected** with a mouse, touch, or keyboard.
 - Assigning a category creates a separate group for each consecutive run. Same-category groups that share dates merge; adjacent groups stay separate. Categories may overlap.
