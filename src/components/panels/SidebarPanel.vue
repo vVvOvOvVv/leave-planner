@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ColorPicker from '../interactables/ColorPicker.vue'
 import { useDateDrafts } from '../../composables/useDateDrafts'
 import { contrastTextColor } from '../../utils/colors'
 import type { DateFormat, DateGroup } from '../../utils/dates'
@@ -28,7 +29,7 @@ const { drafts, refreshDraft, draftChanged, saveDraft } = useDateDrafts(props, (
     <section v-for="category in categories" :key="category.id" class="category-editor">
       <div class="category-heading">
         <label :for="`dates-${category.id}`"><span class="color-dot" :style="{ backgroundColor: colors[category.id] }"></span>{{ category.label }}</label>
-        <input :value="colors[category.id]" type="color" :aria-label="`${category.label} color`" :title="`Change ${category.label} color`" @input="emit('color', category.id, ($event.target as HTMLInputElement).value)">
+        <ColorPicker :id="category.id" :label="category.label" :color="colors[category.id]" @color="(id, color) => emit('color', id, color)" />
       </div>
       <textarea :id="`dates-${category.id}`" :value="drafts[category.id].text" :placeholder="`One date or range per line (${format})`" rows="3" spellcheck="false" :aria-invalid="!!drafts[category.id].error" @input="draftChanged(category.id, $event)"></textarea>
       <label class="font-tone-control">

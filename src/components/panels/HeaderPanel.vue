@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ThemeToggle from '../ThemeToggle.vue'
+import ThemeToggle from '../interactables/ThemeToggle.vue'
 import type { Theme } from '../../types'
 
 const props = defineProps<{

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import sunIcon from '../assets/icons/sun.svg'
-import moonIcon from '../assets/icons/moon.svg'
-import type { Theme } from '../types'
+import sunIcon from '../../assets/icons/sun.svg'
+import moonIcon from '../../assets/icons/moon.svg'
+import type { Theme } from '../../types'
 
 defineProps<{ theme: Theme }>()
 const emit = defineEmits<{ toggle: [] }>()

@@ -1,4 +1,4 @@
-import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { addDays, groupsFromDates } from '../utils/dates'
 import type { Category } from '../types'
 import type { DateGroup } from '../utils/dates'
@@ -8,7 +8,6 @@ export function useCalendarSelection(apply: (id: Category, groups: DateGroup[]) 
   const anchor = ref<string | null>(null)
   const menu = ref<{ x: number; y: number } | null>(null)
   const calendar = useTemplateRef<HTMLElement>('calendar')
-  const categoryMenu = useTemplateRef<HTMLElement>('categoryMenu')
   let menuTrigger: HTMLElement | null = null
   let drag: { pointerId: number; start: string; moved: boolean } | null = null
 
@@ -99,22 +98,7 @@ export function useCalendarSelection(apply: (id: Category, groups: DateGroup[]) 
     }
   }
 
-  function navigateMenu(event: KeyboardEvent) {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-    const items = [...(categoryMenu.value?.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]') ?? [])]
-    if (!items.length) return
-    event.preventDefault()
-    const current = items.indexOf(document.activeElement as HTMLButtonElement)
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
-    items[next]?.focus()
-  }
-
-  watch(menu, async value => {
-    if (!value) return
-    await nextTick()
-    categoryMenu.value?.querySelector<HTMLButtonElement>('button[role="menuitem"]')?.focus()
-  })
   onMounted(() => window.addEventListener('keydown', closeMenu))
   onUnmounted(() => window.removeEventListener('keydown', closeMenu))
-  return { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag: () => { drag = null }, openMenu, openMenuButton, applyCategory, clickDate, clearSelection, navigateMenu }
+  return { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag: () => { drag = null }, openMenu, openMenuButton, applyCategory, clickDate, clearSelection }
 }

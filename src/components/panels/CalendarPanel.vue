@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import CategoryContext from '../interactables/CategoryContext.vue'
 import { dateKey, formatDate, monthWeeks } from '../../utils/dates'
 import { contrastTextColor } from '../../utils/colors'
 import { useCalendarSelection } from '../../composables/useCalendarSelection'
@@ -20,7 +21,7 @@ const yearError = ref('')
 const monthNames = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, index, 1))),
 )
-const { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag, openMenu, openMenuButton, applyCategory, clickDate, clearSelection, navigateMenu } = useCalendarSelection((id, groups) => emit('apply', id, groups))
+const { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag, openMenu, openMenuButton, applyCategory, clickDate, clearSelection } = useCalendarSelection((id, groups) => emit('apply', id, groups))
 
 const weeks = computed(() => monthWeeks(year.value, month.value))
 const selectionText = computed(() => `${selected.value.size} ${selected.value.size === 1 ? 'date' : 'dates'} selected`)
@@ -112,9 +113,6 @@ function weekSegments(week: (string | null)[], id: Category) {
       </div>
     </div>
     <div class="legend"><span v-for="category in categories" :key="category.id"><i :style="{ backgroundColor: colors[category.id] }"></i>{{ category.label }}</span></div>
-    <div v-if="menu" ref="categoryMenu" class="context-menu" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }" role="menu" aria-label="Mark selected dates" @click.stop @contextmenu.prevent @keydown="navigateMenu">
-      <p>MARK {{ selectionText.toUpperCase() }}</p>
-      <button v-for="category in categories" :key="category.id" type="button" role="menuitem" @click="applyCategory(category.id)"><span class="color-dot" :style="{ backgroundColor: colors[category.id] }"></span>{{ category.label }}</button>
-    </div>
+    <CategoryContext v-if="menu" :position="menu" :selected-count="selected.size" :colors="colors" @apply="applyCategory" />
   </section>
 </template>
