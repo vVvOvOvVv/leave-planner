@@ -578,7 +578,7 @@ h2 {
 
 .week {
   position: relative;
-  grid-template-rows: 2.4rem repeat(var(--category-count), 1.5rem) .35rem;
+  grid-template-rows: 3rem repeat(var(--category-count), 1.5rem) .35rem;
   border-bottom: 1px solid var(--line);
   background: repeating-linear-gradient(to right, transparent 0, transparent calc(100% / 7 - 1px), var(--line) calc(100% / 7 - 1px), var(--line) calc(100% / 7));
 }
@@ -598,7 +598,7 @@ h2 {
   background-image: var(--day-background, none);
 }
 
-.day span {
+.day-number {
   display: grid;
   place-items: center;
   width: 1.65rem;
@@ -634,6 +634,7 @@ h2 {
 
 .group-label {
   z-index: 1;
+  position: relative;
   align-self: center;
   display: flex;
   align-items: center;
@@ -651,28 +652,20 @@ h2 {
   transition: background-color .15s ease;
 }
 
-.group-label:hover,
-.group-label:focus-within {
+.group-label:hover {
   background-color: color-mix(in srgb, var(--category-color) 80%, var(--hover-tint));
 }
 
 .group-label span {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.group-label button {
-  flex: none;
-  min-width: 1.2rem;
-  height: 100%;
-  color: inherit;
-  line-height: 1;
-  font-size: 1rem;
-}
-
-.group-label button:hover {
-  background: #0005;
+.group-label.revealed {
+  z-index: 4;
 }
 
 .legend {
@@ -723,7 +716,31 @@ h2 {
   font-weight: 700;
 }
 
-.context-menu button:hover, .context-menu button:focus-visible {
+.context-menu-option {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  padding: .65rem .45rem;
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.context-menu-option:hover, .context-menu-option:focus-within {
+  background: var(--muted);
+}
+
+.context-menu-option input {
+  flex: none;
+  accent-color: var(--blue);
+}
+
+.context-menu-option .color-dot {
+  flex: none;
+}
+
+.context-menu button:hover:not(:disabled), .context-menu button:focus-visible {
   background: var(--muted);
 }
 

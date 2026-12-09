@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from 'vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
 import type { Category, CategoryDefinition } from '../../types'
 
 defineProps<{
@@ -9,23 +9,18 @@ defineProps<{
   colors: Record<Category, string>
 }>()
 
+const selectedCategories = ref<Category[]>([])
 const emit = defineEmits<{
-  apply: [id: Category]
+  apply: [ids: Category[]]
 }>()
 
 const menuElement = useTemplateRef<HTMLElement>('menu')
 
-function navigateMenu(event: KeyboardEvent) {
-  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-  const items = [...(menuElement.value?.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]') ?? [])]
-  if (!items.length) return
-  event.preventDefault()
-  const current = items.indexOf(document.activeElement as HTMLButtonElement)
-  const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
-  items[next]?.focus()
+function applySelection() {
+  if (selectedCategories.value.length) emit('apply', [...selectedCategories.value])
 }
 
-onMounted(() => menuElement.value?.querySelector<HTMLButtonElement>('button[role="menuitem"]')?.focus())
+onMounted(() => menuElement.value?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus())
 </script>
 
 <template>
@@ -33,16 +28,19 @@ onMounted(() => menuElement.value?.querySelector<HTMLButtonElement>('button[role
     ref="menu"
     class="context-menu"
     :style="{ left: `${position.x}px`, top: `${position.y}px`, maxHeight: `calc(100vh - ${position.y + 8}px)` }"
-    role="menu"
+    role="dialog"
     aria-label="Mark selected dates"
     @click.stop
     @contextmenu.prevent
-    @keydown="navigateMenu"
   >
     <p>MARK {{ selectedCount }} {{ selectedCount === 1 ? 'DATE' : 'DATES' }} SELECTED</p>
+    <p>Choose one or more tags to add.</p>
     <p v-if="!categories.length">Add a tag in the sidebar first.</p>
-    <button v-for="category in categories" :key="category.id" type="button" role="menuitem" @click="emit('apply', category.id)">
-      <span class="color-dot" :style="{ backgroundColor: colors[category.id] }"></span>{{ category.label }}
-    </button>
+    <label v-for="category in categories" :key="category.id" class="context-menu-option">
+      <input v-model="selectedCategories" type="checkbox" :value="category.id">
+      <span class="color-dot" :style="{ backgroundColor: colors[category.id] }"></span>
+      <span>{{ category.label }}</span>
+    </label>
+    <button type="button" class="apply-button" :disabled="!selectedCategories.length" @click="applySelection">Apply tags</button>
   </div>
 </template>

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import CategoryContext from '../interactables/CategoryContext.vue'
 import { dateKey, formatDate, monthWeeks } from '../../utils/dates'
-import { categoryBackground, contrastTextColor } from '../../utils/colors'
+import { categoryBackground, contrastTextColor, gradientSegmentIndex } from '../../utils/colors'
 import { useCalendarSelection } from '../../composables/useCalendarSelection'
 import type { Category, PlannerData } from '../../types'
 import type { DateGroup } from '../../utils/dates'
@@ -20,10 +20,13 @@ const yearError = ref('')
 const monthNames = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, index, 1))),
 )
-const { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag, openMenu, openMenuButton, applyCategory, clickDate, clearSelection } = useCalendarSelection((id, groups) => emit('apply', id, groups))
+const { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag, openMenu, openMenuButton, applyCategories, clickDate, clearSelection } = useCalendarSelection((ids, groups) => {
+  for (const id of ids) emit('apply', id, groups)
+})
 
 const weeks = computed(() => monthWeeks(year.value, month.value))
 const selectionText = computed(() => `${selected.value.size} ${selected.value.size === 1 ? 'date' : 'dates'} selected`)
+const hoveredGroup = ref<{ id: Category; start: string } | null>(null)
 const markedDays = computed(() => {
   const result: Record<string, { background: string | undefined; labels: string }> = {}
   for (const week of weeks.value) {
@@ -32,8 +35,9 @@ const markedDays = computed(() => {
       const marked = props.categories.filter(category =>
         props.groups[category.id].some(group => group.start <= day && day <= group.end),
       )
+      const highlightedIndex = marked.findIndex(category => category.id === hoveredGroup.value?.id)
       result[day] = {
-        background: categoryBackground(marked.map(category => props.colors[category.id])),
+        background: categoryBackground(marked.map(category => props.colors[category.id]), highlightedIndex),
         labels: marked.map(category => category.label).join(', '),
       }
     }
@@ -66,6 +70,54 @@ function setYear(event: Event) {
 function removeGroup(id: Category, group: DateGroup) {
   emit('remove', id, group)
   menu.value = null
+  hoveredGroup.value = null
+}
+
+function groupsOnDate(day: string) {
+  return props.categories.flatMap(category => {
+    const group = props.groups[category.id].find(item => item.start <= day && day <= item.end)
+    return group ? [{ id: category.id, group }] : []
+  })
+}
+
+function groupAtPointer(event: PointerEvent | MouseEvent, day: string) {
+  const groups = groupsOnDate(day)
+  if (!groups.length) return undefined
+  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const index = gradientSegmentIndex(
+    event.clientX - bounds.left,
+    event.clientY - bounds.top,
+    bounds.width,
+    bounds.height,
+    groups.length,
+  )
+  return groups[index]
+}
+
+function hoverColor(event: PointerEvent, day: string) {
+  const target = groupAtPointer(event, day)
+  hoveredGroup.value = target ? { id: target.id, start: target.group.start } : null
+}
+
+function focusColor(day: string) {
+  const target = groupsOnDate(day)[0]
+  hoveredGroup.value = target ? { id: target.id, start: target.group.start } : null
+}
+
+function handleDayContextMenu(event: MouseEvent, day: string) {
+  if (event.target instanceof Element && event.target.closest('.day-number')) {
+    openMenu(event, day)
+    return
+  }
+  const target = groupAtPointer(event, day)
+  if (target) removeGroup(target.id, target.group)
+  else openMenu(event, day)
+}
+
+function clearWeekHover(event: PointerEvent | FocusEvent) {
+  const week = event.currentTarget as HTMLElement
+  if (event.relatedTarget instanceof Node && week.contains(event.relatedTarget)) return
+  hoveredGroup.value = null
 }
 
 function weekSegments(week: (string | null)[], id: Category) {
@@ -113,25 +165,24 @@ function weekCategories(week: (string | null)[]) {
         <button type="button" class="text-button" :disabled="!selected.size" @click="clearSelection">Clear</button>
       </div>
     </div>
-    <p class="calendar-help">Right-click dates to mark them. Right-click a label or use × to remove its entire group.</p>
+    <p class="calendar-help">Right-click a date number to mark it. Hover a color slice to reveal its label and highlight its color; right-click a slice to remove its entire group.</p>
     <div ref="calendar" class="calendar" @pointermove="pointerMove" @pointerup="pointerEnd" @pointercancel="pointerEnd" @lostpointercapture="cancelDrag">
       <div class="weekdays"><span v-for="day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']" :key="day">{{ day }}</span></div>
-      <div v-for="(week, weekIndex) in weeks" :key="weekIndex" class="week" :style="{ '--category-count': Math.max(3, weekCategories(week).length) }">
+      <div v-for="(week, weekIndex) in weeks" :key="weekIndex" class="week" :style="{ '--category-count': 1 }" @pointerleave="clearWeekHover" @focusout="clearWeekHover">
         <template v-for="(day, dayIndex) in week" :key="dayIndex">
-          <button v-if="day" type="button" class="day" :class="{ selected: selected.has(day), today: day === todayKey, marked: markedDays[day]?.background }" :style="{ gridColumn: dayIndex + 1, '--day-background': markedDays[day]?.background }" :data-date="day" :data-column="dayIndex + 1" :aria-label="`${formatDate(day, format)}${day === todayKey ? ', today' : ''}${markedDays[day]?.labels ? `, ${markedDays[day].labels}` : ''}`" :aria-pressed="selected.has(day)" @pointerdown="pointerDown($event, day)" @click.stop="clickDate($event, day)" @contextmenu.stop="openMenu($event, day)">
-            <span>{{ Number(day.slice(-2)) }}</span>
+          <button v-if="day" type="button" class="day" :class="{ selected: selected.has(day), today: day === todayKey, marked: markedDays[day]?.background }" :style="{ gridColumn: dayIndex + 1, '--day-background': markedDays[day]?.background }" :data-date="day" :data-column="dayIndex + 1" :aria-label="`${formatDate(day, format)}${day === todayKey ? ', today' : ''}${markedDays[day]?.labels ? `, ${markedDays[day].labels}` : ''}`" :aria-pressed="selected.has(day)" @pointerdown="pointerDown($event, day)" @pointermove="hoverColor($event, day)" @focus="focusColor(day)" @click.stop="clickDate($event, day)" @contextmenu.stop="handleDayContextMenu($event, day)">
+            <span class="day-number">{{ Number(day.slice(-2)) }}</span>
           </button>
           <div v-else class="empty-day" :style="{ gridColumn: dayIndex + 1 }"></div>
         </template>
-        <template v-for="(category, categoryIndex) in weekCategories(week)" :key="category.id">
-          <div v-for="segment in weekSegments(week, category.id)" :key="segment.group.start" class="group-label" :style="{ gridColumn: `${segment.start} / span ${segment.span}`, gridRow: categoryIndex + 2, '--category-color': colors[category.id], '--hover-tint': contrastTextColor(colors[category.id]), '--label-text': contrastTextColor(colors[category.id], fontTones[category.id]) }" @pointerdown.stop @contextmenu.prevent.stop="removeGroup(category.id, segment.group)">
+        <template v-for="category in weekCategories(week)" :key="category.id">
+          <div v-for="segment in weekSegments(week, category.id)" v-show="hoveredGroup?.id === category.id && hoveredGroup.start === segment.group.start" :key="segment.group.start" class="group-label revealed" :style="{ gridColumn: `${segment.start} / span ${segment.span}`, gridRow: 2, '--category-color': colors[category.id], '--hover-tint': contrastTextColor(colors[category.id]), '--label-text': contrastTextColor(colors[category.id], fontTones[category.id]) }" @pointerdown.stop @pointerenter="hoveredGroup = { id: category.id, start: segment.group.start }" @contextmenu.prevent.stop="removeGroup(category.id, segment.group)">
             <span :title="`${category.label}: ${formatDate(segment.group.start, format)} – ${formatDate(segment.group.end, format)}`">{{ category.label }}</span>
-            <button type="button" :aria-label="`Remove ${category.label}, ${formatDate(segment.group.start, format)} to ${formatDate(segment.group.end, format)}`" @click.stop="removeGroup(category.id, segment.group)">×</button>
           </div>
         </template>
       </div>
     </div>
     <div class="legend"><span v-for="category in categories" :key="category.id"><i :style="{ backgroundColor: colors[category.id] }"></i>{{ category.label }}</span></div>
-    <CategoryContext v-if="menu" :position="menu" :selected-count="selected.size" :categories="categories" :colors="colors" @apply="applyCategory" />
+    <CategoryContext v-if="menu" :position="menu" :selected-count="selected.size" :categories="categories" :colors="colors" @apply="applyCategories" />
   </section>
 </template>
