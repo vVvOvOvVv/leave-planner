@@ -97,7 +97,6 @@ function removeCategory(id: Category) {
 
     <section v-for="category in categories" :key="category.id" class="category-editor">
       <div class="category-heading">
-        <span class="color-dot" :style="{ backgroundColor: colors[category.id] }"></span>
         <input class="category-name" :value="nameDrafts[category.id] ?? category.label" maxlength="60" :aria-label="`Rename ${category.label}`" :aria-invalid="!!renameErrors[category.id]" :aria-describedby="renameErrors[category.id] ? `rename-error-${category.id}` : undefined" @input="editCategoryName(category.id, $event)" @blur="renameCategory(category.id)" @keydown="nameKeydown(category.id, $event)">
         <ColorPicker :id="category.id" :label="category.label" :color="colors[category.id]" @color="(id, color) => emit('color', id, color)" />
         <button type="button" class="tag-delete" :aria-label="`Remove ${category.label}`" :title="`Remove ${category.label}`" @click="removingId = category.id"></button>
