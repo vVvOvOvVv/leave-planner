@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addDays, formatGroups, groupsFromDates, mergeGroups, monthWeeks, parseDate, parseGroups } from '../src/utils/dates.ts'
+import { addDays, formatGroups, groupsFromDates, mergeGroups, monthWeeks, parseDate, parseGroups, subtractGroups } from '../src/utils/dates.ts'
 
 test('parses configured formats and rejects invalid or short years', () => {
   assert.equal(parseDate('29/2/2024', 'DD/MM/YYYY'), '2024-02-29')
@@ -31,6 +31,20 @@ test('merges overlapping groups but preserves adjacent group boundaries', () => 
   assert.deepEqual(groupsFromDates(['2026-01-03', '2026-01-01', '2026-01-02', '2026-01-05']), [
     { start: '2026-01-01', end: '2026-01-03' },
     { start: '2026-01-05', end: '2026-01-05' },
+  ])
+})
+
+test('subtracts selected dates from groups while preserving unselected parts', () => {
+  assert.deepEqual(subtractGroups([
+    { start: '2026-01-01', end: '2026-01-10' },
+    { start: '2026-02-01', end: '2026-02-03' },
+  ], [
+    { start: '2026-01-03', end: '2026-01-04' },
+    { start: '2026-01-07', end: '2026-01-12' },
+  ]), [
+    { start: '2026-01-01', end: '2026-01-02' },
+    { start: '2026-01-05', end: '2026-01-06' },
+    { start: '2026-02-01', end: '2026-02-03' },
   ])
 })
 

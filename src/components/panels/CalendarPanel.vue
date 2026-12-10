@@ -9,7 +9,7 @@ import type { DateGroup } from '../../utils/dates'
 
 const props = defineProps<Pick<PlannerData, 'categories' | 'groups' | 'colors' | 'fontTones' | 'format'>>()
 const emit = defineEmits<{
-  apply: [id: Category, groups: DateGroup[]]
+  apply: [id: Category, groups: DateGroup[], enabled: boolean]
   remove: [id: Category, group: DateGroup]
 }>()
 const today = new Date()
@@ -20,12 +20,17 @@ const yearError = ref('')
 const monthNames = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, index, 1))),
 )
-const { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag, openMenu, openMenuButton, applyCategories, clickDate, clearSelection } = useCalendarSelection((ids, groups) => {
-  for (const id of ids) emit('apply', id, groups)
-})
+const { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag, openMenu, openMenuButton, toggleCategory, clickDate, clearSelection } = useCalendarSelection(
+  (id, groups, enabled) => emit('apply', id, groups, enabled),
+)
 
 const weeks = computed(() => monthWeeks(year.value, month.value))
 const selectionText = computed(() => `${selected.value.size} ${selected.value.size === 1 ? 'date' : 'dates'} selected`)
+const selectedCategories = computed(() => props.categories
+  .filter(category => [...selected.value].some(day =>
+    props.groups[category.id].some(group => group.start <= day && day <= group.end),
+  ))
+  .map(category => category.id))
 const hoveredGroup = ref<{ id: Category; start: string } | null>(null)
 const markedDays = computed(() => {
   const result: Record<string, { background: string | undefined; labels: string }> = {}
@@ -183,6 +188,6 @@ function weekCategories(week: (string | null)[]) {
       </div>
     </div>
     <div class="legend"><span v-for="category in categories" :key="category.id"><i :style="{ backgroundColor: colors[category.id] }"></i>{{ category.label }}</span></div>
-    <CategoryContext v-if="menu" :position="menu" :selected-count="selected.size" :categories="categories" :colors="colors" @apply="applyCategories" />
+    <CategoryContext v-if="menu" :position="menu" :selected-count="selected.size" :categories="categories" :colors="colors" :initial-categories="selectedCategories" @toggle="toggleCategory" />
   </section>
 </template>

@@ -2,22 +2,27 @@
 import { onMounted, ref, useTemplateRef } from 'vue'
 import type { Category, CategoryDefinition } from '../../types'
 
-defineProps<{
+const props = defineProps<{
   position: { x: number; y: number }
   selectedCount: number
   categories: CategoryDefinition[]
   colors: Record<Category, string>
+  initialCategories: Category[]
 }>()
 
-const selectedCategories = ref<Category[]>([])
+const selectedCategories = ref<Category[]>([...props.initialCategories])
 const emit = defineEmits<{
-  apply: [ids: Category[]]
+  toggle: [id: Category, enabled: boolean]
 }>()
 
 const menuElement = useTemplateRef<HTMLElement>('menu')
 
-function applySelection() {
-  if (selectedCategories.value.length) emit('apply', [...selectedCategories.value])
+function toggleCategory(id: Category, event: Event) {
+  const enabled = (event.target as HTMLInputElement).checked
+  selectedCategories.value = enabled
+    ? [...selectedCategories.value, id]
+    : selectedCategories.value.filter(category => category !== id)
+  emit('toggle', id, enabled)
 }
 
 onMounted(() => menuElement.value?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus())
@@ -34,13 +39,12 @@ onMounted(() => menuElement.value?.querySelector<HTMLInputElement>('input[type="
     @contextmenu.prevent
   >
     <p>MARK {{ selectedCount }} {{ selectedCount === 1 ? 'DATE' : 'DATES' }} SELECTED</p>
-    <p>Choose one or more tags to add.</p>
+    <p>Choose tags to add or remove.</p>
     <p v-if="!categories.length">Add a tag in the sidebar first.</p>
     <label v-for="category in categories" :key="category.id" class="context-menu-option">
-      <input v-model="selectedCategories" type="checkbox" :value="category.id">
+      <input type="checkbox" :checked="selectedCategories.includes(category.id)" @change="toggleCategory(category.id, $event)">
       <span class="color-dot" :style="{ backgroundColor: colors[category.id] }"></span>
       <span>{{ category.label }}</span>
     </label>
-    <button type="button" class="apply-button" :disabled="!selectedCategories.length" @click="applySelection">Apply tags</button>
   </div>
 </template>

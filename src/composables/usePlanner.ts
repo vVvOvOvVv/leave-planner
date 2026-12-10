@@ -1,5 +1,5 @@
 import { reactive, ref, watch } from 'vue'
-import { mergeGroups } from '../utils/dates.ts'
+import { mergeGroups, subtractGroups } from '../utils/dates.ts'
 import type { DateGroup } from '../utils/dates'
 import { readPlannerData, storageKey } from '../utils/storage.ts'
 import { defaultCategories } from '../types.ts'
@@ -55,6 +55,10 @@ export function usePlanner() {
     replaceGroups(id, [...groups[id], ...additions])
   }
 
+  function removeDates(id: Category, removals: DateGroup[]) {
+    replaceGroups(id, subtractGroups(groups[id], removals))
+  }
+
   function removeGroup(id: Category, group: DateGroup) {
     replaceGroups(id, groups[id].filter(item => item.start !== group.start || item.end !== group.end))
   }
@@ -85,5 +89,5 @@ export function usePlanner() {
 
   watch([categories, groups, colors, fontTones, format, theme], persist, { deep: true, flush: 'sync' })
   watch(theme, value => { document.documentElement.dataset.theme = value }, { immediate: true })
-  return { categories, groups, colors, fontTones, format, theme, storageError, replaceGroups, applyGroups, removeGroup, addCategory, renameCategory, removeCategory }
+  return { categories, groups, colors, fontTones, format, theme, storageError, replaceGroups, applyGroups, removeDates, removeGroup, addCategory, renameCategory, removeCategory }
 }

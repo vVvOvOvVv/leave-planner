@@ -57,6 +57,29 @@ export function mergeGroups(groups: DateGroup[]): DateGroup[] {
   return result
 }
 
+export function subtractGroups(groups: DateGroup[], removals: DateGroup[]): DateGroup[] {
+  const cuts = mergeGroups(removals)
+  const result: DateGroup[] = []
+  for (const group of groups) {
+    let start: string | null = group.start
+    for (const cut of cuts) {
+      if (!start || cut.end < start) continue
+      if (cut.start > group.end) break
+      if (cut.start > start) {
+        const end = addDays(cut.start, -1)
+        if (end) result.push({ start, end: end < group.end ? end : group.end })
+      }
+      if (cut.end >= group.end) {
+        start = null
+        break
+      }
+      start = addDays(cut.end, 1)
+    }
+    if (start && start <= group.end) result.push({ start, end: group.end })
+  }
+  return result
+}
+
 export function groupsFromDates(dates: Iterable<string>): DateGroup[] {
   const sorted = [...new Set(dates)].sort()
   const result: DateGroup[] = []

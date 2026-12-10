@@ -3,7 +3,7 @@ import { addDays, groupsFromDates } from '../utils/dates'
 import type { Category } from '../types'
 import type { DateGroup } from '../utils/dates'
 
-export function useCalendarSelection(apply: (ids: Category[], groups: DateGroup[]) => void) {
+export function useCalendarSelection(apply: (id: Category, groups: DateGroup[], enabled: boolean) => void) {
   const selected = ref(new Set<string>())
   const anchor = ref<string | null>(null)
   const menu = ref<{ x: number; y: number } | null>(null)
@@ -77,10 +77,9 @@ export function useCalendarSelection(apply: (ids: Category[], groups: DateGroup[
     menu.value = { x: Math.max(8, Math.min(rect.left, window.innerWidth - 260)), y: Math.max(8, Math.min(rect.bottom + 5, window.innerHeight - 200)) }
   }
 
-  function applyCategories(ids: Category[]) {
-    if (!ids.length) return
-    apply(ids, groupsFromDates(selected.value))
-    menu.value = null
+  function toggleCategory(id: Category, enabled: boolean) {
+    if (!selected.value.size) return
+    apply(id, groupsFromDates(selected.value), enabled)
   }
 
   function clickDate(event: MouseEvent, key: string) {
@@ -101,5 +100,5 @@ export function useCalendarSelection(apply: (ids: Category[], groups: DateGroup[
 
   onMounted(() => window.addEventListener('keydown', closeMenu))
   onUnmounted(() => window.removeEventListener('keydown', closeMenu))
-  return { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag: () => { drag = null }, openMenu, openMenuButton, applyCategories, clickDate, clearSelection }
+  return { selected, menu, pointerDown, pointerMove, pointerEnd, cancelDrag: () => { drag = null }, openMenu, openMenuButton, toggleCategory, clickDate, clearSelection }
 }
