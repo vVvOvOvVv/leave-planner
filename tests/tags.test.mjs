@@ -22,6 +22,21 @@ test('migrates existing data and rejects invalid tag definitions', () => {
   assert.deepEqual(readPlannerData({ ...legacy, categories: [] }).categories, [])
 })
 
+test('uses the system theme when there is no saved planner data', () => {
+  globalThis.localStorage = { getItem: () => null, setItem: () => {} }
+  globalThis.document = { documentElement: { dataset: {} } }
+  globalThis.window = { matchMedia: () => ({ matches: true }) }
+  try {
+    const planner = usePlanner()
+    assert.equal(planner.theme.value, 'dark')
+    assert.equal(document.documentElement.dataset.theme, 'dark')
+  } finally {
+    delete globalThis.localStorage
+    delete globalThis.document
+    delete globalThis.window
+  }
+})
+
 test('adding, renaming and removing tags persists valid data without losing other dates', () => {
   const writes = []
   globalThis.localStorage = {
@@ -29,8 +44,10 @@ test('adding, renaming and removing tags persists valid data without losing othe
     setItem: (_key, value) => writes.push(JSON.parse(value)),
   }
   globalThis.document = { documentElement: { dataset: {} } }
+  globalThis.window = { matchMedia: () => ({ matches: true }) }
   try {
     const planner = usePlanner()
+    assert.equal(planner.theme.value, 'light')
     planner.addCategory('Travel')
     const id = planner.categories.at(-1).id
     planner.applyGroups(id, [{ start: '2026-01-03', end: '2026-01-03' }])
@@ -44,6 +61,7 @@ test('adding, renaming and removing tags persists valid data without losing othe
   } finally {
     delete globalThis.localStorage
     delete globalThis.document
+    delete globalThis.window
   }
 })
 

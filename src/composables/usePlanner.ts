@@ -35,7 +35,10 @@ export function usePlanner() {
   const colors = reactive<PlannerData['colors']>(saved?.colors ?? Object.fromEntries(defaultCategories.map(({ id, color }) => [id, color])))
   const fontTones = reactive<PlannerData['fontTones']>(saved?.fontTones ?? { company: 'auto', public: 'auto', leave: 'auto' })
   const format = ref<PlannerData['format']>(saved?.format ?? 'DD/MM/YYYY')
-  const theme = ref<Theme>(saved?.theme ?? 'light')
+  const systemTheme: Theme = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
+  const theme = ref<Theme>(saved?.theme ?? systemTheme)
 
   function persist() {
     if (storageBlocked) return
