@@ -36,10 +36,17 @@ body {
   min-width: 320px;
   background: var(--page);
   color: var(--ink);
+  transition: all 0.2s ease-in-out;
 }
 
 button, select, textarea, input {
   font: inherit;
+}
+
+button, select, textarea, input,
+.github-link, .theme-toggle, .theme-toggle-option,
+.group-label, .context-menu-option, .calendar, .week, .empty-day {
+  transition: all 0.2s ease-in-out;
 }
 
 button {
@@ -96,7 +103,6 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
   border-radius: 999px;
   background: #d1d5db;
   box-shadow: 0 0 0 1px #0000001f;
-  transition: background-color .25s ease, border-color .25s ease;
 }
 
 .theme-toggle:hover {
@@ -109,7 +115,6 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  transition: background-color .25s ease;
 }
 
 .theme-toggle-option img {
@@ -132,8 +137,10 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-toggle,
-  .theme-toggle-option {
+  body,
+  button, select, textarea, input,
+  .github-link, .theme-toggle, .theme-toggle-option,
+  .group-label, .context-menu-option, .calendar, .week, .empty-day {
     transition: none;
   }
 }
@@ -649,7 +656,6 @@ h2 {
   border-radius: 3px;
   font-size: .65rem;
   font-weight: 700;
-  transition: background-color .15s ease;
 }
 
 .group-label:hover {
