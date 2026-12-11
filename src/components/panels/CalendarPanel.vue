@@ -37,13 +37,16 @@ const markedDays = computed(() => {
   for (const week of weeks.value) {
     for (const day of week) {
       if (!day) continue
-      const marked = props.categories.filter(category =>
-        props.groups[category.id].some(group => group.start <= day && day <= group.end),
+      const marked = props.categories.flatMap(category => {
+        const group = props.groups[category.id].find(group => group.start <= day && day <= group.end)
+        return group ? [{ category, group }] : []
+      })
+      const highlightedIndex = marked.findIndex(({ category, group }) =>
+        category.id === hoveredGroup.value?.id && group.start === hoveredGroup.value.start,
       )
-      const highlightedIndex = marked.findIndex(category => category.id === hoveredGroup.value?.id)
       result[day] = {
-        background: categoryBackground(marked.map(category => props.colors[category.id]), highlightedIndex),
-        labels: marked.map(category => category.label).join(', '),
+        background: categoryBackground(marked.map(({ category }) => props.colors[category.id]), highlightedIndex),
+        labels: marked.map(({ category }) => category.label).join(', '),
       }
     }
   }
