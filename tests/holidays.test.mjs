@@ -76,6 +76,34 @@ test('recurring imports and color cycling persist and preserve explicit dates', 
   }
 })
 
+test('new categories rotate through default colors after removal, customization, and reload', () => {
+  let saved
+  globalThis.localStorage = { getItem: () => saved ?? null, setItem: (_key, value) => { saved = value } }
+  globalThis.document = { documentElement: { dataset: {} } }
+  const scope = effectScope()
+  try {
+    scope.run(() => {
+      const planner = usePlanner()
+      for (const { id } of [...planner.categories]) planner.removeCategory(id)
+      const first = planner.addCategory('First')
+      planner.colors[first] = '#123456'
+      const second = planner.addCategory('Second')
+      assert.equal(planner.colors[first], '#123456')
+      assert.equal(planner.colors[second], '#8055b8')
+
+      const reloaded = usePlanner()
+      const third = reloaded.addCategory('Third')
+      const fourth = reloaded.addCategory('Fourth')
+      assert.equal(reloaded.colors[third], '#39845d')
+      assert.equal(reloaded.colors[fourth], '#397fc1')
+    })
+  } finally {
+    scope.stop()
+    delete globalThis.localStorage
+    delete globalThis.document
+  }
+})
+
 test('date list includes recurring holidays and saves exclusions without materializing recurrence', async () => {
   globalThis.localStorage = { getItem: () => null, setItem: () => {} }
   globalThis.document = { documentElement: { dataset: {} } }

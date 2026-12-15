@@ -73,8 +73,7 @@ export function usePlanner() {
     let suffix = 1
     while (categories.some(category => category.id === id)) id = `tag-${Date.now()}-${suffix++}`
     groups[id] = []
-    const palette = [...new Set(categories.map(category => colors[category.id]).filter((color): color is string => !!color))]
-    colors[id] = palette[colorIndex.value % palette.length] ?? defaultCategories[0]!.color
+    colors[id] = defaultCategories[colorIndex.value % defaultCategories.length]!.color
     colorIndex.value++
     fontTones[id] = 'auto'
     categories.push({ id, label })
