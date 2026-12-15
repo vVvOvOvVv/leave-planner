@@ -254,6 +254,8 @@ select, textarea {
   position: fixed;
   inset: 0;
   width: min(26rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
   margin: auto;
   padding: 1.5rem;
   color: var(--ink);
@@ -261,6 +263,15 @@ select, textarea {
   border: 1px solid var(--line);
   border-radius: .5rem;
   box-shadow: 0 1rem 2rem var(--shadow);
+}
+
+@media (hover: hover) {
+  button:not(.day):not(.theme-toggle):not(.theme-toggle-option):not(:disabled):hover {
+    color: #0b192c;
+    background-color: var(--orange);
+    border-color: var(--orange);
+    box-shadow: -.25rem .25rem var(--shadow);
+  }
 }
 
 .tag-confirm::backdrop {
@@ -799,4 +810,50 @@ h2 {
 
 .github-icon {
   height: 1.5rem;
+}
+
+.holiday-dialog form {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.holiday-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.holiday-field > span {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: .65rem;
+  padding: 0 .25rem;
+  background: var(--surface);
+  font-size: .8rem;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.holiday-dialog select,
+.holiday-dialog input:not([type="checkbox"]) {
+  width: 100%;
+  padding: .65rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid currentColor;
+}
+
+.holiday-imports {
+  margin: .8rem 0;
+}
+
+.holiday-imports > button {
+  padding: .45rem .7rem;
+  border: 1px solid currentColor;
+}
+
+.holiday-imports li {
+  margin-top: .35rem;
 }
