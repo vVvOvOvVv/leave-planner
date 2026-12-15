@@ -7,6 +7,6 @@
 
 - New tags cycle through the default colors, including when tags are created during a holiday import.
 - Updated the README with streamlined usage and development instructions.
-- Added an automated GitHub release workflow that publishes these notes and updates the README version badge.
+- Added an automated GitHub release workflow that publishes these notes and opens a pull request to update the README version badge.
 
 ## Fixes
