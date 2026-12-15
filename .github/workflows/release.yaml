@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.created == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Verify tagged commit is on main
+        run: |
+          git fetch origin +refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body_path: docs/RELEASE.md
+
+      - name: Update README version on main
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          git checkout -B main origin/main
+          python - <<'PY'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          readme = Path("README.md")
+          content = readme.read_text(encoding="utf-8")
+          updated, replacements = re.subn(
+              r"Leave\.Planner-[^)]*-green",
+              lambda _: f"Leave.Planner-{os.environ['RELEASE_TAG']}-green",
+              content,
+              count=1,
+          )
+          if replacements != 1:
+              raise SystemExit("Expected one Leave Planner version badge in README.md")
+          readme.write_text(updated, encoding="utf-8")
+
+          result = subprocess.run(["git", "diff", "--quiet", "--", "README.md"])
+          if result.returncode == 0:
+              print("README version already matches the release tag")
+              raise SystemExit(0)
+          if result.returncode != 1:
+              raise SystemExit("Could not check README changes")
+
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(
+              ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
+              check=True,
+          )
+          subprocess.run(["git", "add", "README.md"], check=True)
+          subprocess.run(
+              ["git", "commit", "-m", f"Docs: update README version to {os.environ['RELEASE_TAG']}"],
+              check=True,
+          )
+          subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
