@@ -4,7 +4,7 @@ A browser-based calendar for customizable tags such as company or school holiday
 
 [![Vue3](https://img.shields.io/badge/TS-Vue3-blue)](https://vuejs.org) [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3-purple)](https://tailwindcss.com/)
 
-[![Leave.Planner](https://img.shields.io/badge/Leave.Planner-1.0-green)](https://github.com/vVvOvOvVv/leave-planner)
+[![Leave.Planner](https://img.shields.io/badge/Leave.Planner-v1.1-green)](https://github.com/vVvOvOvVv/leave-planner)
 
 > [!NOTE]
 > I made this because, at the time of writing this, the leave application system at my workplace isn't the most intuitive nor convenient thing to use.
