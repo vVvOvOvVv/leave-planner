@@ -11,6 +11,7 @@ const props = defineProps<Pick<PlannerData, 'categories' | 'groups' | 'colors' |
 const emit = defineEmits<{
   apply: [id: Category, groups: DateGroup[], enabled: boolean]
   remove: [id: Category, group: DateGroup]
+  year: [year: number]
 }>()
 const today = new Date()
 const todayKey = dateKey(today.getFullYear(), today.getMonth() + 1, today.getDate())
@@ -57,6 +58,7 @@ function moveMonth(delta: number) {
   const index = (year.value - 1) * 12 + month.value - 1 + delta
   if (index < 0 || index >= 9999 * 12) return
   year.value = Math.floor(index / 12) + 1
+  emit('year', year.value)
   month.value = index % 12 + 1
   yearError.value = ''
   menu.value = null
@@ -67,6 +69,7 @@ function setYear(event: Event) {
   const nextYear = input.valueAsNumber
   if (Number.isInteger(nextYear) && nextYear >= 1 && nextYear <= 9999) {
     year.value = nextYear
+    emit('year', year.value)
     yearError.value = ''
     menu.value = null
   } else {
@@ -161,7 +164,7 @@ function weekCategories(week: (string | null)[]) {
       <div class="navigation" aria-label="Calendar navigation">
         <button type="button" aria-label="Previous year" :disabled="year === 1" @click="moveMonth(-12)">«</button>
         <button type="button" aria-label="Previous month" :disabled="year === 1 && month === 1" @click="moveMonth(-1)">‹</button>
-        <button type="button" class="today-button" @click="year = today.getFullYear(); month = today.getMonth() + 1; yearError = ''">Today</button>
+        <button type="button" class="today-button" @click="year = today.getFullYear(); emit('year', year); month = today.getMonth() + 1; yearError = ''">Today</button>
         <button type="button" aria-label="Next month" :disabled="year === 9999 && month === 12" @click="moveMonth(1)">›</button>
         <button type="button" aria-label="Next year" :disabled="year === 9999" @click="moveMonth(12)">»</button>
       </div>
