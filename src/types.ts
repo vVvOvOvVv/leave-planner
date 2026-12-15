@@ -4,7 +4,8 @@ export type Category = string
 export type CategoryDefinition = { id: Category; label: string }
 export type Theme = 'light' | 'dark'
 export type FontTone = 'auto' | 'dark' | 'light'
-export type PlannerData = { categories: CategoryDefinition[]; groups: Record<Category, DateGroup[]>; colors: Record<Category, string>; fontTones: Record<Category, FontTone>; format: DateFormat; theme: Theme }
+export type HolidayImport = { country: string; category: Category; exceptions: string[] }
+export type PlannerData = { categories: CategoryDefinition[]; groups: Record<Category, DateGroup[]>; colors: Record<Category, string>; fontTones: Record<Category, FontTone>; format: DateFormat; theme: Theme; holidayImports: HolidayImport[]; colorIndex: number }
 
 export const defaultCategories: (CategoryDefinition & { color: string })[] = [
   { id: 'company', label: 'Company / school holiday', color: '#397fc1' },

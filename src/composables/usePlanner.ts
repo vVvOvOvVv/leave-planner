@@ -39,11 +39,13 @@ export function usePlanner() {
     ? 'dark'
     : 'light'
   const theme = ref<Theme>(saved?.theme ?? systemTheme)
+  const holidayImports = reactive<PlannerData['holidayImports']>(saved?.holidayImports ?? [])
+  const colorIndex = ref(saved?.colorIndex ?? 0)
 
   function persist() {
     if (storageBlocked) return
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ categories, groups, colors, fontTones, format: format.value, theme: theme.value }))
+      localStorage.setItem(storageKey, JSON.stringify({ categories, groups, colors, fontTones, holidayImports, colorIndex: colorIndex.value, format: format.value, theme: theme.value }))
       storageError.value = ''
     } catch {
       storageError.value = 'Unable to save in this browser. Your changes may be lost when you leave this page.'
@@ -71,9 +73,11 @@ export function usePlanner() {
     let suffix = 1
     while (categories.some(category => category.id === id)) id = `tag-${Date.now()}-${suffix++}`
     groups[id] = []
-    colors[id] = '#397fc1'
+    colors[id] = defaultCategories[colorIndex.value % defaultCategories.length]!.color
+    colorIndex.value++
     fontTones[id] = 'auto'
     categories.push({ id, label })
+    return id
   }
 
   function renameCategory(id: Category, label: string) {
@@ -84,13 +88,27 @@ export function usePlanner() {
   function removeCategory(id: Category) {
     const index = categories.findIndex(category => category.id === id)
     if (index < 0) return
+    for (let i = holidayImports.length - 1; i >= 0; i--) if (holidayImports[i]!.category === id) holidayImports.splice(i, 1)
     categories.splice(index, 1)
     delete groups[id]
     delete colors[id]
     delete fontTones[id]
   }
 
-  watch([categories, groups, colors, fontTones, format, theme], persist, { deep: true, flush: 'sync' })
+  function addHolidayImport(country: string, category: Category) {
+    if (!holidayImports.some(item => item.country === country && item.category === category)) holidayImports.push({ country, category, exceptions: [] })
+  }
+
+  function removeHolidayImport(country: string, category: Category) {
+    const index = holidayImports.findIndex(item => item.country === country && item.category === category)
+    if (index >= 0) holidayImports.splice(index, 1)
+  }
+
+  function excludeHolidayDates(id: Category, dates: string[]) {
+    for (const item of holidayImports.filter(entry => entry.category === id)) item.exceptions = [...new Set([...item.exceptions, ...dates])]
+  }
+
+  watch([categories, groups, colors, fontTones, holidayImports, colorIndex, format, theme], persist, { deep: true, flush: 'sync' })
   watch(theme, value => { document.documentElement.dataset.theme = value }, { immediate: true })
-  return { categories, groups, colors, fontTones, format, theme, storageError, replaceGroups, applyGroups, removeDates, removeGroup, addCategory, renameCategory, removeCategory }
+  return { categories, groups, colors, fontTones, format, theme, storageError, holidayImports, replaceGroups, applyGroups, removeDates, removeGroup, addCategory, renameCategory, removeCategory, addHolidayImport, removeHolidayImport, excludeHolidayDates }
 }

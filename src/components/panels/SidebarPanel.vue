@@ -7,7 +7,7 @@ import type { DateFormat, DateGroup } from '../../utils/dates'
 import { formats } from '../../types'
 import type { Category, FontTone, PlannerData } from '../../types'
 
-const props = defineProps<Pick<PlannerData, 'categories' | 'groups' | 'colors' | 'fontTones' | 'format'> & { storageError: string }>()
+const props = defineProps<Pick<PlannerData, 'categories' | 'groups' | 'colors' | 'fontTones' | 'format' | 'holidayImports'> & { storageError: string }>()
 const emit = defineEmits<{
   save: [id: Category, groups: DateGroup[]]
   color: [id: Category, color: string]
@@ -16,6 +16,8 @@ const emit = defineEmits<{
   'add-category': [label: string]
   'rename-category': [id: Category, label: string]
   'remove-category': [id: Category]
+  'open-import': []
+  'remove-import': [country: string, category: Category]
 }>()
 const { drafts, refreshDraft, draftChanged, saveDraft } = useDateDrafts(props, (id, groups) => emit('save', id, groups))
 const newName = ref('')
@@ -79,6 +81,16 @@ function removeCategory(id: Category) {
   <aside class="sidebar [@media_(550px<width<=800px)]:grid [@media_(550px<width<=800px)]:grid-cols-3 [@media_(550px<width<=800px)]:gap-[.8rem]" aria-label="Date lists and settings">
     <div class="intro [@media_(550px<width<=800px)]:col-span-full">
       <h1>Plan & <br>visualize<br>your <span>breaks</span></h1>
+    </div>
+    <div class="holiday-imports [@media_(550px<width<=800px)]:col-span-full">
+      <button type="button" @click="emit('open-import')">Import public holidays</button>
+      <p v-if="holidayImports.length" class="field-note">Recurring imports:</p>
+      <ul>
+        <li v-for="item in holidayImports" :key="`${item.country}-${item.category}`">
+          {{ item.country }} — {{ categories.find(category => category.id === item.category)?.label }}
+          <button type="button" class="text-button" :aria-label="`Remove recurring ${item.country} import`" @click="emit('remove-import', item.country, item.category)">Remove</button>
+        </li>
+      </ul>
     </div>
     <label class="format-label [@media_(550px<width<=800px)]:col-span-full" for="date-format">Date format</label>
     <select id="date-format" class="[@media_(550px<width<=800px)]:col-span-full" :value="format" @change="emit('format', ($event.target as HTMLSelectElement).value as DateFormat)">

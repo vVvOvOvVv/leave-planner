@@ -77,3 +77,12 @@ test('drafts follow new and removed tags while preserving conflict detection', (
   props.categories.splice(1, 1)
   assert.equal(drafts.b, undefined)
 })
+
+test('drafts tolerate a new category before its computed groups arrive', () => {
+  const props = reactive({ categories: [{ id: 'a', label: 'A' }], groups: { a: [] }, format: 'DD/MM/YYYY' })
+  const { drafts } = useDateDrafts(props, () => {})
+  props.categories.push({ id: 'b', label: 'B' })
+  assert.equal(drafts.b.text, '')
+  props.groups.b = [{ start: '2026-01-01', end: '2026-01-01' }]
+  assert.equal(drafts.b.text, '01/01/2026')
+})

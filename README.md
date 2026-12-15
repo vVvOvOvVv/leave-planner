@@ -6,26 +6,63 @@ A browser-based calendar for customizable tags such as company or school holiday
 
 [![Leave.Planner](https://img.shields.io/badge/Leave.Planner-1.0-green)](https://github.com/vVvOvOvVv/leave-planner)
 
-## Getting started
-
-```sh
-npm install
-npm run dev
-```
-
-Run `npm test` for date and color tests (Node.js 22.6 or newer), and `npm run build` for type-checking and a production build.
+> [!NOTE]
+> I made this because, at the time of writing this, the leave application system at my workplace isn't the most intuitive nor convenient thing to use.
+>
+> That, and I just like visualizing my leave and holidays on a calendar.
 
 ## Using the planner
 
-- Select the month or enter a year in the calendar heading to jump directly to it, or use the navigation buttons. Years 1 through 9999 are supported.
-- Click a day to select it; click a selected day again to unselect it. Ctrl-click (Cmd-click on macOS) adds or removes individual days, Shift-click selects a range, and dragging selects the inclusive range.
-- Right-click a selected date to mark the current selection. Right-clicking an unselected date selects only that date first. Alternatively, use **Mark selected** with a mouse, touch, or keyboard; choose one or more tags to add them together.
-- Assigning a category creates a separate group for each consecutive run. Same-category groups that share dates merge; adjacent groups stay separate. Categories may overlap.
-- Add, rename, or remove tags in the sidebar. Removing a tag also removes its marked dates and unsaved list draft after confirmation.
-- Calendar weeks have equal-height cells regardless of marked groups. Marked dates show their category colors as diagonal segments; hover a color segment to reveal its category bar and full label.
-- Right-click a date number to mark dates. Right-click a category color segment or its revealed label bar to remove its entire group, including any parts in another week or month.
-- Edit the category lists in the sidebar and select **Save list**. Each line is a date or inclusive range, such as `01/01/2026 - 07/01/2026`. Four-digit years are required. The date format can be DD/MM/YYYY (default), MM/DD/YYYY, or YYYY/MM/DD.
-- Invalid lists are not saved. If the calendar changes while a list has an unsaved draft, discard the draft to load the updated list.
-- Change each category's color and choose automatic, dark, or light label text. Automatic text is recommended and adjusts to the chosen color. The theme, colors, text choices, date format, and groups persist locally.
+### UI-focused usage (calendar)
 
-The calendar uses explicit dates, not recurring holidays or automatically fetched holiday lists. Ranges include every calendar day.
+Use the calendar to see tagged dates at a glance. Choose a month and year with the controls above it, or select **Today** to return to the current month.
+
+- Click a date to select it. Shift-click selects a range from the previous date; Ctrl-click (Cmd-click on macOS) toggles individual dates. You can also drag across the calendar to select a range.
+- Select **Mark selected** to add or remove tags from the selected dates. Right-click a date number to mark that date directly.
+- Each tag has its own color slice on marked dates. Hover over a slice to reveal its tag; right-click a slice to remove that entire date group.
+- Use the sidebar to choose a date format. It applies to dates shown and entered throughout the planner.
+
+### List-focused usage
+
+Use the sidebar lists to enter or edit date groups directly for each tag. Enter one date or inclusive range per line, using the selected date format and a four-digit year. For example:
+
+```text
+25/12/2026
+01/01/2027 - 03/01/2027
+```
+
+Editing a list creates a draft; select **Save list** to apply it to the calendar, or **Discard draft** to reload the saved dates. Invalid dates and ranges are reported beside the list. If the calendar changes while you have an unsaved draft, resolve the conflict by discarding the draft before saving.
+
+You can add, rename, recolor, and remove tags in the sidebar. Choose **Auto**, **Dark**, or **Light** for each tag's label text to control its contrast against the tag color.
+
+## Development
+
+### Getting started
+
+Clone the repo:
+
+```sh
+git clone https://github.com/vVvOvOvVv/leave-planner.git
+```
+
+Alternatively, if you use GitHub CLI:
+
+```sh
+gh repo clone vVvOvOvVv/leave-planner
+```
+
+### Starting a development server
+
+In a terminal at the repository root,
+
+```sh
+npm i
+npm run dev
+```
+
+There will then be an `http` link label `Local`, (i.e., `Local: http://locahost:5173/`).
+Simple copy and open that link in the browser of your choice.
+
+Frontend changes are updated on the development server automatically.
+
+Holiday rules come from the bundled [date-holidays](https://github.com/commenthol/date-holidays) library; coverage and accuracy vary by country and year, and rules update when the application dependency is updated. Imports use country-level public holidays. No holiday API or account is required. Ranges include every calendar day.

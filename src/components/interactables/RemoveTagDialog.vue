@@ -18,7 +18,7 @@ onMounted(() => dialog.value?.showModal())
 <template>
   <dialog ref="dialog" class="tag-confirm" aria-labelledby="remove-tag-title" aria-describedby="remove-tag-description" @close="emit('cancel')">
     <h2 id="remove-tag-title">Remove tag?</h2>
-    <p id="remove-tag-description">Remove this tag and all its marked dates? Any unsaved list draft will also be lost.</p>
+    <p id="remove-tag-description">Remove this tag, its marked dates and recurring holiday imports? Any unsaved list draft will also be lost.</p>
     <div class="tag-actions">
       <button type="button" @click="confirm">Remove tag</button>
       <button type="button" class="text-button" autofocus @click="dialog?.close()">Cancel</button>

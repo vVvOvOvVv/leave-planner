@@ -20,8 +20,10 @@ export function useDateDrafts(props: Pick<PlannerData, 'categories' | 'groups' |
   watch(() => props.categories.map(({ id }) => [id, props.groups[id]] as const), (current, previous) => {
     for (const [id, groups] of current) {
       if (!drafts[id]) drafts[id] = { text: '', format: props.format, dirty: false, conflict: false, error: null }
+      // A new category can arrive before the parent has supplied its computed groups.
+      if (!groups) continue
       const oldGroups = previous?.find(([oldId]) => oldId === id)?.[1]
-      if (oldGroups !== groups) {
+      if (!oldGroups || formatGroups(oldGroups, props.format) !== formatGroups(groups, props.format)) {
         if (drafts[id].dirty) drafts[id].conflict = true
         else refreshDraft(id)
       }
